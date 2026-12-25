@@ -1,3 +1,5 @@
+import { getConsent } from '@/utils/consent'
+
 type GTMConfig = Record<string, string | number | boolean>
 type DataLayerEvent = Record<string, string | number | boolean>
 
@@ -14,23 +16,20 @@ declare global {
       (command: 'consent', action: 'default' | 'update', params: ConsentParams): void
       (command: 'config' | 'event' | 'js' | 'set', targetId: string | Date, config?: GTMConfig): void
     }
-    dataLayer: DataLayerEvent[]
+    // gtag commands are stored as `arguments` objects
+    dataLayer: (DataLayerEvent | IArguments)[]
   }
 }
 
-// Initialize dataLayer if it doesn't exist
-if (typeof window !== 'undefined' && !window.dataLayer) {
-  window.dataLayer = []
-}
-
-// Helper function to push events to dataLayer
+// Events before consent are dropped, not queued, so they are never sent later
 export const trackEvent = (eventName: string, parameters?: DataLayerEvent) => {
-  if (typeof window !== 'undefined' && window.dataLayer) {
-    window.dataLayer.push({
-      event: eventName,
-      ...parameters,
-    })
-  }
+  if (typeof window === 'undefined' || getConsent() !== 'granted') return
+
+  window.dataLayer = window.dataLayer || []
+  window.dataLayer.push({
+    event: eventName,
+    ...parameters,
+  })
 }
 
 // Specific event tracking functions

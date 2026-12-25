@@ -193,7 +193,6 @@ Make sure these are set in your deployment:
 ```bash
 NEXT_PUBLIC_GTM_ID=GTM-NP3MCTKM
 NEXT_PUBLIC_GA_ID=G-Z94NYHMCP5
-NEXT_PUBLIC_ENABLE_ANALYTICS=true
 ```
 
 ## 🔧 Troubleshooting
@@ -212,7 +211,8 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 
 3. **Development vs Production**
    - Analytics only enabled in production by default
-   - Set `NEXT_PUBLIC_ENABLE_ANALYTICS=true` for development testing
+   - Analytics runs only in production builds (`npm run build && npm start`)
+   - Accept the cookie banner
 
 ### Debug Commands
 
@@ -251,3 +251,13 @@ Set up conversions for:
 **Last Updated**: January 2024  
 **GTM Version**: Latest  
 **GA4 Version**: GA4 Universal
+
+## 🍪 Cookie Consent
+
+GTM loads only after the visitor accepts cookies. Before that, the container is not requested, and events are dropped, not queued. To test GTM in Preview mode, accept the cookie banner first.
+
+## 🔒 Content Security Policy
+
+The policy is defined in `src/config/csp.ts`. When you add a tag for another service (Google Ads, Meta Pixel, etc.), allow its hosts there, otherwise the browser blocks it.
+
+**Custom JavaScript** variables do not work on public pages, because they need `unsafe-eval`. Use Custom Templates instead.
