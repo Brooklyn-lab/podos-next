@@ -4,6 +4,8 @@ Podology clinic website with integrated CMS system for easy content management.
 
 ## 🚀 Quick Start
 
+Requires Node.js 24.
+
 ### 1. Install Dependencies
 
 ```bash
@@ -182,4 +184,5 @@ npm run dev              # Start development
 npm run build            # Build for production
 npm run payload          # Payload CLI
 npm run type-check       # TypeScript check
+npm test                 # Unit tests
 ```
