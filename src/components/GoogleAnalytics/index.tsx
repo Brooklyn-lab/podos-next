@@ -1,51 +1,31 @@
-import Script from 'next/script'
+'use client'
+
+import { useEffect } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+
+import { trackEvent } from '@/utils/analytics'
+import { loadGtm } from '@/utils/gtm'
+import { useConsent } from '@/utils/useConsent'
 
 type GoogleAnalyticsProps = {
   gtmId: string
 }
 
 export const GoogleAnalytics = ({ gtmId }: GoogleAnalyticsProps) => {
-  return (
-    <>
-      {/* GTM Consent Mode v2 — must fire before GTM container loads */}
-      <Script
-        id='gtm-consent-default'
-        strategy='beforeInteractive'
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer=window.dataLayer||[];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('consent','default',{
-              analytics_storage:'denied',
-              ad_storage:'denied',
-              ad_user_data:'denied',
-              ad_personalization:'denied'
-            });
-          `,
-        }}
-      />
-      <Script
-        id='gtm-script'
-        strategy='afterInteractive'
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','${gtmId}');
-          `,
-        }}
-      />
-      <noscript>
-        <iframe
-          src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-          height='0'
-          width='0'
-          style={{ display: 'none', visibility: 'hidden' }}
-          title='Google Tag Manager'
-        />
-      </noscript>
-    </>
-  )
+  const isGranted = useConsent() === 'granted'
+  const pathname = usePathname()
+  const query = useSearchParams().toString()
+
+  useEffect(() => {
+    if (!isGranted) return
+
+    // Safe to repeat: GTM must be set up before the first event
+    loadGtm(gtmId)
+    trackEvent('page_view', {
+      page_location: query ? `${pathname}?${query}` : pathname,
+      page_title: document.title,
+    })
+  }, [isGranted, gtmId, pathname, query])
+
+  return null
 }

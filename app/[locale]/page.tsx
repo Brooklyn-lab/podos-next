@@ -25,7 +25,6 @@ export default async function Page({ params }: HomePageProps) {
   const { locale } = await params
   const schemaData = await generateSchemaJSON(locale)
 
-  prefetchDNS('//www.googletagmanager.com')
   prefetchDNS('//fonts.googleapis.com')
   prefetchDNS('//api.web3forms.com')
 
