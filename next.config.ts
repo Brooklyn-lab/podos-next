@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 import { withPayload } from '@payloadcms/next/withPayload'
 
+import { buildCsp } from './src/config/csp'
+
+const isDevelopment = process.env.NODE_ENV === 'development'
+
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
@@ -13,25 +17,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/:path*',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: https: blob:",
-              "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com",
-              "frame-src 'self' https://www.googletagmanager.com https://www.google.com https://maps.google.com",
-              "object-src 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-              "frame-ancestors 'self'",
-              'upgrade-insecure-requests',
-            ].join('; '),
-          },
-        ],
+        headers: [{ key: 'Content-Security-Policy', value: buildCsp({ allowEval: isDevelopment }) }],
+      },
+      {
+        // Must stay after the general rule: the last matching rule sets the header
+        source: '/admin/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: buildCsp({ allowEval: true }) }],
       },
       {
         source: '/images/:path*',

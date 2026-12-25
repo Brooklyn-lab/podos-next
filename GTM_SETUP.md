@@ -251,3 +251,9 @@ Set up conversions for:
 **Last Updated**: January 2024  
 **GTM Version**: Latest  
 **GA4 Version**: GA4 Universal
+
+## 🔒 Content Security Policy
+
+The policy is defined in `src/config/csp.ts`. When you add a tag for another service (Google Ads, Meta Pixel, etc.), allow its hosts there, otherwise the browser blocks it.
+
+**Custom JavaScript** variables do not work on public pages, because they need `unsafe-eval`. Use Custom Templates instead.
