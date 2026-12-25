@@ -31,6 +31,9 @@ const defaultBreakpoints = {
   1200: { slidesPerView: 4.2 },
 }
 
+// Explicit nulls stop Swiper from rendering its own buttons; the real elements are set in onBeforeInit
+const NAVIGATION_PARAMS = { prevEl: null, nextEl: null }
+
 export const Slider = ({
   children,
   spaceBetween = 16,
@@ -46,10 +49,7 @@ export const Slider = ({
       <Swiper
         modules={[Navigation]}
         loop={true}
-        navigation={{
-          prevEl: navigationPrevRef.current,
-          nextEl: navigationNextRef.current,
-        }}
+        navigation={NAVIGATION_PARAMS}
         onBeforeInit={(swiper) => {
           if (swiper.params.navigation && typeof swiper.params.navigation !== 'boolean') {
             swiper.params.navigation.prevEl = navigationPrevRef.current
