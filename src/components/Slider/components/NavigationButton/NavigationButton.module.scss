@@ -36,7 +36,8 @@ button.button {
   transform: rotate(180deg);
 }
 
-.icon {
+// Two classes are needed to override the `.swiper-button-* svg` styles from Swiper
+.button .icon {
   width: 16px;
   height: 16px;
   fill: rgba(34, 34, 34, 0.3);
